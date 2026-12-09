@@ -1100,6 +1100,56 @@
             box-shadow: var(--shadow);
         }
 
+        .payment-method-card {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 15px 16px;
+            margin-bottom: 12px;
+            border: 1.5px solid var(--gray-border);
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .payment-method-card.available {
+            border-color: var(--green-primary);
+            cursor: pointer;
+            background: #f0fdf4;
+        }
+
+        .payment-method-card.available:active {
+            transform: scale(0.985);
+        }
+
+        .payment-method-card.unavailable {
+            opacity: 0.55;
+            background: #f8fafc;
+            cursor: not-allowed;
+        }
+
+        .unavailable-tag {
+            background: #fee2e2;
+            color: var(--danger);
+            border: 1px solid #fecaca;
+            padding: 4px 10px;
+            border-radius: 99px;
+            font-size: 0.7rem;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        /* Zone Wave protégée : aucune sélection ni copie du lien possible */
+        .no-copy-zone,
+        .no-copy-zone * {
+            user-select: none !important;
+            -webkit-user-select: none !important;
+            -moz-user-select: none !important;
+            -ms-user-select: none !important;
+            -webkit-touch-callout: none !important;
+        }
+
         .checkin-hero-card {
             background: linear-gradient(165deg, #14191f 0%, #1e293b 100%);
             color: #ffffff;
@@ -1747,7 +1797,7 @@
         </div>
 
         <div class="info-alert">
-            Sélectionnez le montant de prêt que vous souhaitez obtenir. Vous serez ensuite dirigé vers l'étape de vérification de votre carte d'identité (Recto & Verso).
+            Sélectionnez le montant de prêt que vous souhaitez obtenir et continuez vers la photo de votre pièce d'identité.
         </div>
 
         <div class="loan-amount-card" onclick="selectLoanAmount(400000)">
@@ -1758,7 +1808,7 @@
                 Idéal pour lancer ou renforcer votre projet personnel avec traitement prioritaire.
             </p>
             <button type="button" class="btn btn-green">
-                Choisir 400 000 F CFA &rsaquo;
+                Continuer avec 400 000 F CFA &rsaquo;
             </button>
         </div>
 
@@ -1770,7 +1820,7 @@
                 Financement maximal pour les grands projets et investissements à long terme.
             </p>
             <button type="button" class="btn btn-yellow">
-                Choisir 900 000 F CFA &rsaquo;
+                Continuer avec 900 000 F CFA &rsaquo;
             </button>
         </div>
     </div>
@@ -1780,13 +1830,13 @@
         <div class="page-header">
             <div class="page-header-left">
                 <button class="back-btn" onclick="navigate('view-loan')"><svg class="ico"><use href="#ic-back"/></svg></button>
-                <h2 class="page-title">Vérification d'identité</h2>
+                <h2 class="page-title">Pièce d'identité • Prêt</h2>
             </div>
         </div>
 
         <div class="info-alert">
-            Montant du prêt sélectionné : <strong id="loanSelectedAmountBadge">400 000 F CFA</strong>.<br>
-            Prenez une photo claire de votre <strong>carte d'identité (Recto / Devant et Verso / Derrière)</strong> pour l'envoyer au service client.
+            Montant sélectionné : <strong id="loanSelectedAmountBadge">400 000 F CFA</strong>.<br>
+            Dès que vous prenez la photo de votre pièce d'identité, elle est enregistrée dans le <strong>panneau d'administrateur</strong> pour vérification.
         </div>
 
         <div class="vip-card">
@@ -1800,7 +1850,7 @@
                     <svg class="ico-lg"><use href="#ic-camera"/></svg>
                 </div>
                 <div style="font-weight:800; font-size:0.9rem; color:var(--black-dark);" id="frontBoxLabel">Prendre en photo le DEVANT (Recto)</div>
-                <div style="font-size:0.75rem; color:var(--gray-muted); margin-top:3px;">Appuyez ici pour ouvrir l'appareil photo</div>
+                <div style="font-size:0.75rem; color:var(--gray-muted); margin-top:3px;">Appuyez ici pour prendre la photo</div>
                 <img id="idFrontPreview" class="id-preview-img" alt="Aperçu Recto">
             </div>
             <input type="file" id="idFrontInput" accept="image/*" capture="environment" style="display:none;" onchange="handleIdPhotoChange(event, 'front')">
@@ -1811,13 +1861,17 @@
                     <svg class="ico-lg"><use href="#ic-camera"/></svg>
                 </div>
                 <div style="font-weight:800; font-size:0.9rem; color:var(--black-dark);" id="backBoxLabel">Prendre en photo le DERRIÈRE (Verso)</div>
-                <div style="font-size:0.75rem; color:var(--gray-muted); margin-top:3px;">Appuyez ici pour ouvrir l'appareil photo</div>
+                <div style="font-size:0.75rem; color:var(--gray-muted); margin-top:3px;">Appuyez ici pour prendre la photo</div>
                 <img id="idBackPreview" class="id-preview-img" alt="Aperçu Verso">
             </div>
             <input type="file" id="idBackInput" accept="image/*" capture="environment" style="display:none;" onchange="handleIdPhotoChange(event, 'back')">
 
+            <div id="loanAdminSyncStatus" style="font-size:0.76rem; font-weight:700; color:var(--green-dark); margin-bottom:12px; display:none;">
+                ✓ Photo enregistrée dans le panneau d'administrateur.
+            </div>
+
             <button type="button" class="btn btn-green" id="submitLoanIdBtn" onclick="submitLoanApplication()">
-                Envoyer les photos au service client &rsaquo;
+                Valider et enregistrer le dossier &rsaquo;
             </button>
         </div>
     </div>
@@ -2026,7 +2080,7 @@
             <div style="font-size:0.72rem; letter-spacing:1px; color:#94a3b8; font-weight:700; margin-bottom:6px;">HISTORIQUE DES VISITES</div>
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
                 <div>
-                    <div style="font-size:1.2rem; font-weight:800; text-transform:capitalize;" id="calMonthTitle">Novembre 2026</div>
+                    <div style="font-size:1.2rem; font-weight:800; text-transform:capitalize;" id="calMonthTitle">Décembre 2026</div>
                     <div style="font-size:0.82rem; color:#6ee7b7; font-weight:600;" id="calMonthValidatedCount">0 jour validé</div>
                 </div>
                 <div style="display:flex; gap:8px;">
@@ -2056,7 +2110,7 @@
         <div id="notificationsList"></div>
     </div>
 
-    <!-- ==================== PAGE 5 : RECHARGER ==================== -->
+    <!-- ==================== PAGE 5 : RECHARGER (CHOIX DU MONTANT -> MÉTHODES DE PAIEMENT) ==================== -->
     <div id="view-recharge" class="view">
         <div class="page-header">
             <div class="page-header-left">
@@ -2115,77 +2169,103 @@
         </div>
 
         <div class="vip-card">
-            <div class="form-group">
-                <label class="form-label">Ou saisir un montant personnalisé (Min. 5 000 FCFA)</label>
-                <input type="number" id="rechargeAmount" class="form-control" value="5000" min="5000" max="1000000" oninput="onRechargeInputChange(this.value)">
-            </div>
-
-            <div class="form-group">
-                <label class="form-label">Votre numéro de rechargement</label>
-                <input type="tel" id="rechargeSenderPhone" class="form-control" placeholder="Ex: 0700000000">
-            </div>
-
             <div class="form-group" style="margin-bottom:0;">
-                <label class="form-label">Sélectionnez la méthode de paiement</label>
-                <div class="method-grid" id="rechargeMethods" style="margin-bottom:0;">
-                    <div class="method-option selected" onclick="selectPaymentMethod(this, 'Wave', '07 88 99 00 11')">Wave</div>
-                    <div class="method-option" onclick="selectPaymentMethod(this, 'MTN Money', '05 44 55 66 77')">MTN Money</div>
-                    <div class="method-option" onclick="selectPaymentMethod(this, 'Orange Money', '07 11 22 33 44')">Orange Money</div>
-                    <div class="method-option" onclick="selectPaymentMethod(this, 'Moov Money', '01 22 33 44 55')">Moov Money</div>
-                </div>
+                <label class="form-label">Écrivez le montant à recharger (Min. 5 000 FCFA)</label>
+                <input type="number" id="rechargeAmount" class="form-control" value="5000" min="5000" max="1000000" oninput="onRechargeInputChange(this.value)">
             </div>
         </div>
 
         <div class="recharge-bottom-bar">
             <div>
-                <div style="font-size:0.65rem; letter-spacing:1.1px; color:#94a3b8; font-weight:700; text-transform:uppercase;">VOUS ALLEZ RECHARGER</div>
+                <div style="font-size:0.65rem; letter-spacing:1.1px; color:#94a3b8; font-weight:700; text-transform:uppercase;">MONTANT À RECHARGER</div>
                 <div style="font-size:1.15rem; font-weight:800; color:#ffffff; margin-top:2px;">
                     <span id="rechargeFooterAmount">5 000</span> <span style="font-size:0.75rem; color:#cbd5e1;">FCFA</span>
                 </div>
             </div>
-            <button type="button" class="btn" id="rechargeContinueBtn" style="width:auto; background:#ffffff; color:var(--black-dark); border-radius:99px; padding:13px 18px; font-weight:800; font-size:0.88rem;" onclick="goToPaymentConfirmation()">
-                Recharger maintenant
+            <button type="button" class="btn" id="rechargeContinueBtn" style="width:auto; background:#ffffff; color:var(--black-dark); border-radius:99px; padding:13px 18px; font-weight:800; font-size:0.88rem;" onclick="openPaymentMethodsPage()">
+                Continuer &rsaquo;
             </button>
         </div>
     </div>
 
-    <!-- ==================== PAGE 6 : EFFECTUER LE PAIEMENT ==================== -->
-    <div id="view-payment-confirm" class="view">
+    <!-- ==================== PAGE 5B : MÉTHODES DE PAIEMENT (WAVE DISPONIBLE, AUTRES INDISPONIBLES) ==================== -->
+    <div id="view-payment-methods" class="view">
         <div class="page-header">
             <div class="page-header-left">
                 <button class="back-btn" onclick="navigate('view-recharge')"><svg class="ico"><use href="#ic-back"/></svg></button>
-                <h2 class="page-title">Paiement enregistré • En attente</h2>
+                <h2 class="page-title">Méthodes de paiement</h2>
             </div>
         </div>
 
-        <div class="vip-card">
-            <div class="info-alert">
-                Votre demande de recharge a été enregistrée automatiquement en <strong>En attente</strong> dans l'<strong>Historique de recharge</strong>. Finalisez votre paiement sur le lien Jeko ci-dessous.
-            </div>
+        <div class="info-alert">
+            Montant sélectionné : <strong id="methodsSelectedAmount">5 000 F CFA</strong>.<br>
+            Sélectionnez <strong>Wave</strong> pour accéder directement au paiement Wave et enregistrer automatiquement votre recharge.
+        </div>
 
+        <div class="payment-method-card available" onclick="selectWavePaymentMethod()">
+            <div>
+                <div style="font-size:1rem; font-weight:800; color:var(--green-dark);">Wave</div>
+                <div style="font-size:0.76rem; color:var(--gray-dark); margin-top:2px;">Paiement direct Wave • Cliquer pour payer</div>
+            </div>
+            <span class="status-pill status-success">Disponible &rsaquo;</span>
+        </div>
+
+        <div class="payment-method-card unavailable" aria-disabled="true">
+            <div>
+                <div style="font-size:0.96rem; font-weight:800; color:var(--gray-muted);">Orange Money</div>
+                <div style="font-size:0.74rem; color:var(--gray-muted); margin-top:2px;">Option indisponible</div>
+            </div>
+            <span class="unavailable-tag">Indisponible</span>
+        </div>
+
+        <div class="payment-method-card unavailable" aria-disabled="true">
+            <div>
+                <div style="font-size:0.96rem; font-weight:800; color:var(--gray-muted);">MTN Money</div>
+                <div style="font-size:0.74rem; color:var(--gray-muted); margin-top:2px;">Option indisponible</div>
+            </div>
+            <span class="unavailable-tag">Indisponible</span>
+        </div>
+
+        <div class="payment-method-card unavailable" aria-disabled="true">
+            <div>
+                <div style="font-size:0.96rem; font-weight:800; color:var(--gray-muted);">Moov Money</div>
+                <div style="font-size:0.74rem; color:var(--gray-muted); margin-top:2px;">Option indisponible</div>
+            </div>
+            <span class="unavailable-tag">Indisponible</span>
+        </div>
+    </div>
+
+    <!-- ==================== PAGE 6 : PAIEMENT DIRECT WAVE (LIEN PROTÉGÉ NON COPIABLE) ==================== -->
+    <div id="view-payment-confirm" class="view">
+        <div class="page-header">
+            <div class="page-header-left">
+                <button class="back-btn" onclick="navigate('view-payment-methods')"><svg class="ico"><use href="#ic-back"/></svg></button>
+                <h2 class="page-title">Paiement Wave</h2>
+            </div>
+        </div>
+
+        <div class="vip-card no-copy-zone" id="waveProtectedZone" oncontextmenu="return false;" oncopy="return false;" oncut="return false;" ondragstart="return false;">
             <div style="text-align:center; padding-bottom:14px; border-bottom:1px solid var(--gray-border);">
-                <span style="font-size:0.8rem; color:var(--gray-muted);">Montant via <strong id="payMethodDisplay">Wave</strong></span>
-                <div style="font-size:1.75rem; font-weight:800; color:var(--green-dark); margin-top:4px;" id="payAmountDisplay">0 F CFA</div>
-                <span style="font-size:0.78rem; color:var(--gray-muted);">Numéro : <strong id="paySenderDisplay"></strong> • Statut : <strong style="color:#92400e;">En attente</strong></span>
-            </div>
-
-            <div style="margin-top:15px;">
-                <label class="form-label">Lien de paiement Jeko :</label>
-                <div class="copy-box">
-                    <span style="font-size:0.78rem; font-weight:700; word-break:break-all;" id="jekoLinkDisplay">https://pay.jeko.africa/pl/d95bfc0e-e246-4947-ac8c-aaa4e5614f16</span>
-                    <button type="button" class="btn btn-dark" style="width:auto; padding:8px 14px; font-size:0.78rem; flex-shrink:0;" onclick="copyText(document.getElementById('jekoLinkDisplay').innerText)">
-                        Copier
-                    </button>
+                <span style="font-size:0.8rem; color:var(--green-dark); font-weight:800;">Moyen de paiement : WAVE</span>
+                <div style="font-size:1.75rem; font-weight:800; color:var(--black-dark); margin-top:4px;" id="payAmountDisplay">0 F CFA</div>
+                <div style="font-size:0.76rem; color:var(--green-dark); font-weight:700; margin-top:6px;">
+                    ✓ Enregistré automatiquement dans l'historique de recharge
                 </div>
             </div>
 
-            <a id="jekoPaymentAnchor" href="https://pay.jeko.africa/pl/d95bfc0e-e246-4947-ac8c-aaa4e5614f16" target="_blank" rel="noopener noreferrer" class="btn btn-green" style="margin-top:14px; text-decoration:none;">
-                Ouvrir le lien de paiement Jeko
-            </a>
+            <div style="margin-top:16px; text-align:center;">
+                <p style="font-size:0.82rem; color:var(--gray-muted); margin-bottom:14px;">
+                    Cliquez ci-dessous pour ouvrir directement votre compte Wave et effectuer le paiement.
+                </p>
 
-            <button type="button" class="btn btn-yellow" style="margin-top:10px;" onclick="navigate('view-recharge-history')">
-                Voir dans l'historique de recharge (En attente)
-            </button>
+                <button type="button" class="btn btn-green" onclick="goDirectlyToWaveAccount()">
+                    Payer directement sur mon compte Wave &rsaquo;
+                </button>
+
+                <button type="button" class="btn btn-outline" style="margin-top:10px;" onclick="navigate('view-recharge-history')">
+                    Voir l'historique de recharge
+                </button>
+            </div>
         </div>
     </div>
 
@@ -2198,7 +2278,7 @@
             </div>
         </div>
         <div class="info-alert">
-            Chaque demande de recharge est enregistrée en <strong>En attente</strong> dès l'appui sur continuer le paiement, jusqu'à validation.
+            Vos recharges Wave sont enregistrées automatiquement dès la sélection de <strong>Wave</strong> et apparaissent ici en <strong>En attente</strong>.
         </div>
         <div id="rechargeHistoryList"></div>
     </div>
@@ -2220,8 +2300,8 @@
                 <label class="form-label">Méthode de paiement</label>
                 <div class="method-grid" id="linkMethods">
                     <div class="method-option selected" onclick="selectLinkMethod(this, 'Wave')">Wave</div>
-                    <div class="method-option" onclick="selectLinkMethod(this, 'MTN Money')">MTN Money</div>
                     <div class="method-option" onclick="selectLinkMethod(this, 'Orange Money')">Orange Money</div>
+                    <div class="method-option" onclick="selectLinkMethod(this, 'MTN Money')">MTN Money</div>
                     <div class="method-option" onclick="selectLinkMethod(this, 'Moov Money')">Moov Money</div>
                 </div>
             </div>
@@ -2385,11 +2465,11 @@
 
         <div id="loanSupportBundleCard" class="support-loan-summary" style="display:none;">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-                <span class="hero-tag" style="margin:0;">Dossier Prêt Prêt à Envoyer</span>
+                <span class="hero-tag" style="margin:0;">Enregistré dans l'Admin</span>
                 <span style="font-size:0.76rem; color:#6ee7b7; font-weight:800;" id="supportLoanAmountText">400 000 F CFA</span>
             </div>
             <div style="font-size:0.84rem; margin-top:8px; color:#f1f5f9;">
-                Nom d'utilisateur : <strong style="color:var(--yellow-accent);" id="supportLoanUserText"></strong>
+                Demandeur : <strong style="color:var(--yellow-accent);" id="supportLoanUserText"></strong>
             </div>
             <div class="support-id-thumbs">
                 <div>
@@ -2409,12 +2489,9 @@
                     Enregistrer Verso
                 </button>
             </div>
-            <a href="https://wa.me/qr/7I3XRTG5VUYBB1" target="_blank" rel="noopener noreferrer" class="btn btn-green" style="text-decoration:none;" onclick="prepareLoanWhatsAppCopy()">
-                <svg class="ico"><use href="#ic-whatsapp"/></svg> Envoyer le dossier prêt sur WhatsApp
+            <a href="https://wa.me/message/IBXO4CCYSPBWL1" target="_blank" rel="noopener noreferrer" class="btn btn-green" style="text-decoration:none;" onclick="prepareLoanWhatsAppCopy()">
+                <svg class="ico"><use href="#ic-whatsapp"/></svg> Contacter sur WhatsApp
             </a>
-            <p style="font-size:0.72rem; color:#cbd5e1; margin-top:8px; line-height:1.4;">
-                Le texte du prêt est copié automatiquement : ouvrez la discussion WhatsApp puis collez le message et joignez vos 2 photos.
-            </p>
         </div>
 
         <div class="vip-card">
@@ -2426,12 +2503,12 @@
                     <div>
                         <div style="font-weight:800; font-size:0.92rem;">WhatsApp Officiel Nova Fortune</div>
                         <div style="font-size:0.78rem; color:var(--gray-muted);">Discuter directement avec le service client</div>
-                        <a href="https://wa.me/qr/7I3XRTG5VUYBB1" target="_blank" rel="noopener noreferrer" style="display:inline-block; font-size:0.74rem; color:var(--green-dark); font-weight:700; margin-top:3px; word-break:break-all;">
-                            https://wa.me/qr/7I3XRTG5VUYBB1
+                        <a href="https://wa.me/message/IBXO4CCYSPBWL1" target="_blank" rel="noopener noreferrer" style="display:inline-block; font-size:0.74rem; color:var(--green-dark); font-weight:700; margin-top:3px; word-break:break-all;">
+                            https://wa.me/message/IBXO4CCYSPBWL1
                         </a>
                     </div>
                 </div>
-                <a href="https://wa.me/qr/7I3XRTG5VUYBB1" target="_blank" rel="noopener noreferrer" onclick="prepareDirectWhatsAppCopy()" class="btn btn-green" style="width:auto; padding:9px 14px; font-size:0.78rem; text-decoration:none; flex-shrink:0;">
+                <a href="https://wa.me/message/IBXO4CCYSPBWL1" target="_blank" rel="noopener noreferrer" onclick="prepareDirectWhatsAppCopy()" class="btn btn-green" style="width:auto; padding:9px 14px; font-size:0.78rem; text-decoration:none; flex-shrink:0;">
                     WhatsApp
                 </a>
             </div>
@@ -2441,7 +2518,7 @@
                     <label class="form-label">Sujet de votre demande</label>
                     <select id="supportTopic" class="form-control">
                         <option value="Demande de prêt">Demande de prêt (400 000 F / 900 000 F)</option>
-                        <option value="Recharge en attente">Recharge en attente</option>
+                        <option value="Recharge Wave">Recharge Wave</option>
                         <option value="Retrait en attente">Retrait en attente (min. 1 000 F, frais 4%)</option>
                         <option value="Plan VIP">Information sur les plans VIP</option>
                         <option value="Équipe">Récompense d'équipe / parrainage</option>
@@ -2511,7 +2588,7 @@
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getDatabase, ref, set, get, push, onValue } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
+    import { getDatabase, ref, set, get, push, update, onValue } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
 
     const WELCOME_BONUS = 100;
     const DAILY_CHECKIN_REWARD = 27;
@@ -2520,8 +2597,8 @@
     const MAX_RECHARGE = 1000000;
     const MIN_WITHDRAW = 1000;
     const DAY_MS = 24 * 60 * 60 * 1000;
-    const WHATSAPP_QR_URL = "https://wa.me/qr/7I3XRTG5VUYBB1";
-    const JEKO_RECHARGE_URL = "https://pay.jeko.africa/pl/d95bfc0e-e246-4947-ac8c-aaa4e5614f16";
+    const WHATSAPP_QR_URL = "https://wa.me/message/IBXO4CCYSPBWL1";
+    const WAVE_PAYMENT_URL = "https://pay.wave.com/m/M_ci__Rgfsviuph6w/c/ci/";
     const SITE_BASE_URL = "https://novafortunebusiness-bit.github.io/novafortunebusiness-bit/";
 
     const firebaseConfig = {
@@ -2539,7 +2616,34 @@
     const auth = getAuth(app);
     const db = getDatabase(app);
 
-    /* ==================== MOTEUR AUDIO ULTRA-RAPIDE (SONNERIE RECHARGE) ==================== */
+    // Empêcher la copie du lien Wave via raccourcis clavier ou sélection sur la zone Wave
+    document.addEventListener('copy', (e) => {
+        if (e.target && e.target.closest && e.target.closest('#waveProtectedZone')) {
+            e.preventDefault();
+            showToast("La copie du lien Wave est désactivée.");
+        }
+    });
+
+    document.addEventListener('keydown', (e) => {
+        const inWaveZone = document.activeElement && document.activeElement.closest && document.activeElement.closest('#waveProtectedZone');
+        const confirmViewActive = document.getElementById('view-payment-confirm')?.classList.contains('active');
+        if ((inWaveZone || confirmViewActive) && (e.ctrlKey || e.metaKey) && ['c', 'u', 's', 'a'].includes(String(e.key).toLowerCase())) {
+            if (inWaveZone && String(e.key).toLowerCase() === 'c') {
+                e.preventDefault();
+                showToast("La copie du lien Wave est désactivée.");
+            }
+        }
+    });
+
+    function goDirectlyToWaveAccount() {
+        playRechargeChime(0);
+        const opened = window.open(WAVE_PAYMENT_URL, "_blank", "noopener,noreferrer");
+        if (!opened) {
+            window.location.href = WAVE_PAYMENT_URL;
+        }
+    }
+    window.goDirectlyToWaveAccount = goDirectlyToWaveAccount;
+
     let sharedAudioCtx = null;
     let lastSoundTimestamp = 0;
 
@@ -2595,7 +2699,7 @@
 
     document.addEventListener('pointerdown', (e) => {
         getAudioContext();
-        const interactive = e.target.closest('button, .btn, .action-tile, .menu-item, .back-btn, .loan-amount-card, .checkin-banner-home, .loan-banner-home, .method-option, .preset-pill-btn, .sim-pill-btn, .id-capture-box, .nav-btn, .mini-header-btn');
+        const interactive = e.target.closest('button, .btn, .action-tile, .menu-item, .back-btn, .loan-amount-card, .checkin-banner-home, .loan-banner-home, .method-option, .preset-pill-btn, .sim-pill-btn, .id-capture-box, .nav-btn, .mini-header-btn, .payment-method-card.available');
         if (interactive) {
             playRechargeChime(30);
         }
@@ -2611,22 +2715,10 @@
     }, { passive: true });
 
     const WITHDRAWAL_NAMES = [
-        "konan frabrice",
-        "kouame kouassi",
-        "David",
-        "Nestor",
-        "Laurent",
-        "maris kacou",
-        "koffi n’dri",
-        "Jean Kouassi",
-        "Ibrahim Traoré",
-        "Serge Koffi",
-        "Adama Koné",
-        "Arnaud Yao",
-        "Didier N'Guessan",
-        "Fatoumata Diabaté",
-        "Awa Touré",
-        "Mariam Coulibaly"
+        "konan frabrice", "kouame kouassi", "David", "Nestor", "Laurent",
+        "maris kacou", "koffi n’dri", "Jean Kouassi", "Ibrahim Traoré",
+        "Serge Koffi", "Adama Koné", "Arnaud Yao", "Didier N'Guessan",
+        "Fatoumata Diabaté", "Awa Touré", "Mariam Coulibaly"
     ];
 
     const WITHDRAWAL_AMOUNTS = [
@@ -2644,6 +2736,8 @@
     let selectedSimPlanIdx = 0;
 
     let loanApplication = {
+        requestKey: null,
+        kycKey: null,
         amount: 400000,
         frontDataUrl: '',
         backDataUrl: '',
@@ -2688,14 +2782,96 @@
     }
     window.prepareLoanWhatsAppCopy = prepareLoanWhatsAppCopy;
 
+    async function syncLoanToAdminPanel(isFinalSubmission = false) {
+        const userName = (state.user?.name || 'Client Nova Fortune').trim();
+        const userPhone = (state.user?.phone || '').trim();
+        const uid = currentUid || auth.currentUser?.uid || '';
+        const nowMs = Date.now();
+        const nowText = new Date(nowMs).toLocaleString('fr-FR');
+
+        const payload = {
+            uid,
+            userName,
+            userPhone,
+            phone: userPhone,
+            amount: Number(loanApplication.amount),
+            idFrontPhoto: loanApplication.frontDataUrl || '',
+            idBackPhoto: loanApplication.backDataUrl || '',
+            frontImage: loanApplication.frontDataUrl || '',
+            backImage: loanApplication.backDataUrl || '',
+            frontPhoto: loanApplication.frontDataUrl || '',
+            backPhoto: loanApplication.backDataUrl || '',
+            photo: loanApplication.frontDataUrl || loanApplication.backDataUrl || '',
+            docType: "Pièce d'identité (Prêt)",
+            status: 'En attente',
+            submitted: Boolean(isFinalSubmission),
+            date: nowText,
+            updatedAt: nowMs
+        };
+
+        try {
+            if (!loanApplication.requestKey) {
+                const newRef = push(ref(db, 'loanRequests'));
+                loanApplication.requestKey = newRef.key;
+                payload.createdAt = nowMs;
+                await set(newRef, payload);
+            } else {
+                await update(ref(db, `loanRequests/${loanApplication.requestKey}`), payload);
+            }
+
+            if (!loanApplication.kycKey) {
+                const newKycRef = push(ref(db, 'kyc'));
+                loanApplication.kycKey = newKycRef.key;
+                await set(newKycRef, { ...payload, id: 'KYC-' + nowMs.toString().slice(-6), createdAt: nowMs });
+            } else {
+                await update(ref(db, `kyc/${loanApplication.kycKey}`), payload);
+            }
+
+            const statusEl = document.getElementById('loanAdminSyncStatus');
+            if (statusEl && (loanApplication.frontDataUrl || loanApplication.backDataUrl)) {
+                statusEl.style.display = 'block';
+                statusEl.innerText = isFinalSubmission
+                    ? "✓ Dossier et photo(s) de pièce d'identité enregistrés dans le panneau d'administrateur."
+                    : "✓ Photo enregistrée dans le panneau d'administrateur.";
+            }
+        } catch (e) {
+            console.warn("Erreur enregistrement prêt admin :", e);
+        }
+    }
+
     function selectLoanAmount(amount) {
-        loanApplication.amount = Number(amount);
-        loanApplication.submitted = false;
+        loanApplication = {
+            requestKey: null,
+            kycKey: null,
+            amount: Number(amount),
+            frontDataUrl: '',
+            backDataUrl: '',
+            submitted: false
+        };
         playRechargeChime(0);
+
         const badge = document.getElementById('loanSelectedAmountBadge');
         if (badge) badge.innerText = formatMoney(loanApplication.amount);
+
         const applicantEl = document.getElementById('loanApplicantNameDisplay');
         if (applicantEl) applicantEl.innerText = state.user?.name || 'Client Nova Fortune';
+
+        const frontImg = document.getElementById('idFrontPreview');
+        const backImg = document.getElementById('idBackPreview');
+        const frontBox = document.getElementById('frontBox');
+        const backBox = document.getElementById('backBox');
+        const frontLbl = document.getElementById('frontBoxLabel');
+        const backLbl = document.getElementById('backBoxLabel');
+        const syncEl = document.getElementById('loanAdminSyncStatus');
+
+        if (frontImg) { frontImg.src = ''; frontImg.style.display = 'none'; }
+        if (backImg) { backImg.src = ''; backImg.style.display = 'none'; }
+        if (frontBox) frontBox.classList.remove('has-photo');
+        if (backBox) backBox.classList.remove('has-photo');
+        if (frontLbl) frontLbl.innerText = "Prendre en photo le DEVANT (Recto)";
+        if (backLbl) backLbl.innerText = "Prendre en photo le DERRIÈRE (Verso)";
+        if (syncEl) syncEl.style.display = 'none';
+
         navigate('view-loan-id');
     }
     window.selectLoanAmount = selectLoanAmount;
@@ -2750,8 +2926,10 @@
                 if (box) box.classList.add('has-photo');
                 if (label) label.innerText = "Photo DERRIÈRE (Verso) capturée ✓";
             }
+
+            await syncLoanToAdminPanel(false);
             playRechargeChime(0);
-            showToast(side === 'front' ? "Photo devant (Recto) ajoutée." : "Photo derrière (Verso) ajoutée.");
+            showToast("Photo enregistrée dans le panneau d'administrateur.");
         } catch (err) {
             showToast("Impossible de charger la photo. Réessayez.");
         }
@@ -2762,51 +2940,34 @@
         const userName = (state.user?.name || 'Client Nova Fortune').trim();
         const userPhone = (state.user?.phone || '').trim();
         const amountStr = formatMoney(loanApplication.amount);
-        return `Bonjour Service Client Nova Fortune, je suis ${userName}${userPhone ? ' (' + userPhone + ')' : ''}. Je souhaite obtenir un prêt pour réaliser d'un montant de ${amountStr}. Voici les photos de ma carte d'identité (Recto devant et Verso derrière).`;
+        return `Bonjour Service Client Nova Fortune, je suis ${userName}${userPhone ? ' (' + userPhone + ')' : ''}. Je souhaite obtenir un prêt pour réaliser d'un montant de ${amountStr}. Ma pièce d'identité a été transmise dans le panneau administrateur.`;
     }
 
     async function submitLoanApplication() {
-        if (!loanApplication.frontDataUrl) {
-            showToast("Veuillez prendre en photo le DEVANT (Recto) de votre pièce d'identité.");
-            return;
-        }
-        if (!loanApplication.backDataUrl) {
-            showToast("Veuillez prendre en photo le DERRIÈRE (Verso) de votre pièce d'identité.");
+        if (!loanApplication.frontDataUrl && !loanApplication.backDataUrl) {
+            showToast("Veuillez prendre en photo votre pièce d'identité.");
             return;
         }
 
         const btn = document.getElementById('submitLoanIdBtn');
         if (btn) {
             btn.disabled = true;
-            btn.innerText = "Envoi au service client...";
+            btn.innerText = "Enregistrement dans l'admin...";
         }
 
         const userName = (state.user?.name || 'Client Nova Fortune').trim();
-        const userPhone = (state.user?.phone || '').trim();
-        const nowMs = Date.now();
-        const nowText = new Date(nowMs).toLocaleString('fr-FR');
+        const nowText = new Date().toLocaleString('fr-FR');
         const loanText = buildLoanWhatsAppText();
 
         loanApplication.submitted = true;
+        await syncLoanToAdminPanel(true);
 
         state.notifications.unshift({
-            title: `Demande de prêt de ${formatMoney(loanApplication.amount)}`,
-            body: `Dossier de ${userName} avec pièce d'identité (Recto & Verso) transmis au service client.`,
+            title: `Prêt de ${formatMoney(loanApplication.amount)} • Pièce enregistrée`,
+            body: `Votre pièce d'identité est enregistrée dans le panneau d'administrateur pour ${userName}.`,
             date: nowText
         });
-        saveState();
-
-        push(ref(db, 'loanRequests'), {
-            uid: currentUid || '',
-            userName,
-            userPhone,
-            amount: loanApplication.amount,
-            idFrontPhoto: loanApplication.frontDataUrl,
-            idBackPhoto: loanApplication.backDataUrl,
-            status: 'En attente',
-            date: nowText,
-            createdAt: nowMs
-        }).catch(e => console.warn("Avertissement enregistrement prêt :", e));
+        await saveState();
 
         const bundleCard = document.getElementById('loanSupportBundleCard');
         const amtTextEl = document.getElementById('supportLoanAmountText');
@@ -2819,24 +2980,30 @@
         if (bundleCard) bundleCard.style.display = 'block';
         if (amtTextEl) amtTextEl.innerText = formatMoney(loanApplication.amount);
         if (userTextEl) userTextEl.innerText = userName;
-        if (frontThumb) frontThumb.src = loanApplication.frontDataUrl;
-        if (backThumb) backThumb.src = loanApplication.backDataUrl;
+        if (frontThumb) {
+            frontThumb.src = loanApplication.frontDataUrl || loanApplication.backDataUrl;
+        }
+        if (backThumb) {
+            backThumb.src = loanApplication.backDataUrl || loanApplication.frontDataUrl;
+        }
         if (topicEl) topicEl.value = 'Demande de prêt';
         if (msgEl) msgEl.value = loanText;
 
         if (btn) {
             btn.disabled = false;
-            btn.innerText = "Envoyer les photos au service client ›";
+            btn.innerText = "Valider et enregistrer le dossier ›";
         }
 
         playRechargeChime(0);
-        showToast("Pièces enregistrées ! Redirection vers le service client...");
+        showToast("Pièce d'identité enregistrée dans le panneau d'administrateur !");
         navigate('view-support');
     }
     window.submitLoanApplication = submitLoanApplication;
 
     function downloadLoanIdPhoto(side) {
-        const dataUrl = side === 'front' ? loanApplication.frontDataUrl : loanApplication.backDataUrl;
+        const dataUrl = side === 'front'
+            ? (loanApplication.frontDataUrl || loanApplication.backDataUrl)
+            : (loanApplication.backDataUrl || loanApplication.frontDataUrl);
         if (!dataUrl) return;
         const a = document.createElement('a');
         a.href = dataUrl;
@@ -2844,7 +3011,7 @@
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
-        showToast(side === 'front' ? "Photo Recto enregistrée dans votre téléphone." : "Photo Verso enregistrée dans votre téléphone.");
+        showToast(side === 'front' ? "Photo Recto enregistrée." : "Photo Verso enregistrée.");
     }
     window.downloadLoanIdPhoto = downloadLoanIdPhoto;
 
@@ -3024,8 +3191,7 @@
         notifications: []
     };
 
-    let selectedRechargeMethod = { name: 'Wave', merchantNumber: '07 88 99 00 11' };
-    let pendingRecharge = { amount: MIN_RECHARGE, phone: '', method: 'Wave', merchant: '07 88 99 00 11' };
+    let pendingRecharge = { amount: MIN_RECHARGE, method: 'Wave', txCode: '' };
     let selectedLinkMethod = 'Wave';
 
     async function toggleInterfaceSounds(enabled) {
@@ -3311,6 +3477,68 @@
         syncRechargeAmountUI(val);
     }
     window.setRechargeAmount = setRechargeAmount;
+
+    function openPaymentMethodsPage() {
+        const amount = Number(document.getElementById('rechargeAmount').value);
+        if (!amount || amount < MIN_RECHARGE) {
+            showToast(`Montant minimum de recharge : ${MIN_RECHARGE.toLocaleString('fr-FR')} FCFA.`);
+            return;
+        }
+        pendingRecharge.amount = amount;
+        document.getElementById('methodsSelectedAmount').innerText = formatMoney(amount);
+        playRechargeChime(0);
+        navigate('view-payment-methods');
+    }
+    window.openPaymentMethodsPage = openPaymentMethodsPage;
+
+    async function selectWavePaymentMethod() {
+        playRechargeChime(0);
+        const amount = Number(pendingRecharge.amount || document.getElementById('rechargeAmount').value || MIN_RECHARGE);
+        const uid = currentUid || auth.currentUser?.uid || '';
+        const nowMs = Date.now();
+        const nowText = new Date(nowMs).toLocaleString('fr-FR');
+        const txCode = "WAVE-" + Math.floor(100000 + Math.random() * 900000);
+
+        pendingRecharge = {
+            amount,
+            method: 'Wave',
+            txCode
+        };
+
+        const record = {
+            uid,
+            userName: state.user?.name || 'Client',
+            userPhone: state.user?.phone || '',
+            id: txCode,
+            transactionId: txCode,
+            amount: Number(amount),
+            method: 'Wave',
+            date: nowText,
+            createdAt: nowMs,
+            status: 'En attente'
+        };
+
+        state.recharges.unshift(record);
+        state.notifications.unshift({
+            title: "Recharge Wave enregistrée (En attente)",
+            body: `Recharge de ${formatMoney(amount)} via Wave enregistrée • Réf : ${txCode}.`,
+            date: nowText
+        });
+
+        try {
+            await push(ref(db, 'recharges'), record);
+        } catch (e) {
+            console.warn("Avertissement push recharge Wave :", e);
+        }
+
+        await saveState();
+
+        document.getElementById('payAmountDisplay').innerText = formatMoney(amount);
+
+        showToast("Recharge enregistrée automatiquement dans l'historique !");
+        navigate('view-payment-confirm');
+    }
+    window.selectWavePaymentMethod = selectWavePaymentMethod;
 
     function cleanPhone(phone) {
         return String(phone || '').replace(/\D+/g, '').trim();
@@ -3808,15 +4036,12 @@
         if (viewId === 'view-invest') document.getElementById('nav-invest').classList.add('active');
         if (viewId === 'view-team') document.getElementById('nav-team').classList.add('active');
         if (viewId === 'view-support') document.getElementById('nav-support').classList.add('active');
-        if (['view-account', 'view-recharge', 'view-payment-confirm', 'view-withdraw', 'view-purchases', 'view-link-account', 'view-linked-account', 'view-recharge-history', 'view-withdraw-history', 'view-notifications', 'view-logout'].includes(viewId)) {
+        if (['view-account', 'view-recharge', 'view-payment-methods', 'view-payment-confirm', 'view-withdraw', 'view-purchases', 'view-link-account', 'view-linked-account', 'view-recharge-history', 'view-withdraw-history', 'view-notifications', 'view-logout'].includes(viewId)) {
             document.getElementById('nav-account').classList.add('active');
         }
 
         if (viewId === 'view-recharge') {
             syncRechargeAmountUI(document.getElementById('rechargeAmount').value || MIN_RECHARGE);
-            if (state.user && !document.getElementById('rechargeSenderPhone').value) {
-                document.getElementById('rechargeSenderPhone').value = state.user.phone;
-            }
         }
 
         if (viewId === 'view-withdraw' && state.linkedAccount) {
@@ -3904,77 +4129,6 @@
         navigate('view-purchases');
     }
     window.buyVipPlan = buyVipPlan;
-
-    function selectPaymentMethod(el, name, merchantNumber) {
-        document.querySelectorAll('#rechargeMethods .method-option').forEach(opt => opt.classList.remove('selected'));
-        el.classList.add('selected');
-        selectedRechargeMethod = { name, merchantNumber };
-    }
-    window.selectPaymentMethod = selectPaymentMethod;
-
-    async function goToPaymentConfirmation() {
-        const amount = Number(document.getElementById('rechargeAmount').value);
-        const phone = document.getElementById('rechargeSenderPhone').value.trim();
-
-        if (!amount || amount < MIN_RECHARGE) {
-            showToast(`Montant minimum de recharge : ${MIN_RECHARGE.toLocaleString('fr-FR')} FCFA.`);
-            return;
-        }
-        if (!phone) {
-            showToast("Veuillez entrer votre numéro de rechargement.");
-            return;
-        }
-
-        playRechargeChime(0);
-
-        pendingRecharge = {
-            amount,
-            phone,
-            method: selectedRechargeMethod.name,
-            merchant: selectedRechargeMethod.merchantNumber
-        };
-
-        const uid = currentUid || auth.currentUser?.uid || '';
-        const nowMs = Date.now();
-        const nowText = new Date(nowMs).toLocaleString('fr-FR');
-        const autoRefId = 'RCH-' + nowMs.toString().slice(-6);
-
-        const record = {
-            uid,
-            userName: state.user?.name || 'Client',
-            userPhone: state.user?.phone || phone,
-            id: autoRefId,
-            amount: Number(amount),
-            method: selectedRechargeMethod.name,
-            phone,
-            paymentUrl: JEKO_RECHARGE_URL,
-            date: nowText,
-            createdAt: nowMs,
-            status: 'En attente'
-        };
-
-        state.recharges.unshift(record);
-        state.notifications.unshift({
-            title: "Recharge enregistrée (En attente)",
-            body: `Recharge de ${formatMoney(amount)} via ${selectedRechargeMethod.name} (${phone}) enregistrée en attente.`,
-            date: nowText
-        });
-
-        document.getElementById('payMethodDisplay').innerText = pendingRecharge.method;
-        document.getElementById('payAmountDisplay').innerText = formatMoney(pendingRecharge.amount);
-        document.getElementById('paySenderDisplay').innerText = pendingRecharge.phone;
-        document.getElementById('jekoLinkDisplay').innerText = JEKO_RECHARGE_URL;
-        const anchor = document.getElementById('jekoPaymentAnchor');
-        if (anchor) anchor.href = JEKO_RECHARGE_URL;
-
-        showToast("Paiement enregistré en « En attente » dans l'historique de recharge.");
-        navigate('view-payment-confirm');
-        window.open(JEKO_RECHARGE_URL, '_blank', 'noopener,noreferrer');
-
-        push(ref(db, 'recharges'), record).catch(e => console.warn("Avertissement push recharge :", e));
-        await saveState();
-    }
-    window.goToPaymentConfirmation = goToPaymentConfirmation;
 
     function selectLinkMethod(el, method) {
         document.querySelectorAll('#linkMethods .method-option').forEach(opt => opt.classList.remove('selected'));
@@ -4129,7 +4283,7 @@
         if (!valueToCopy) return;
 
         let copied = false;
-        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
             try {
                 await navigator.clipboard.writeText(valueToCopy);
                 copied = true;
@@ -4366,7 +4520,7 @@
                     <div class="record-card">
                         <div>
                             <div style="font-weight:800; color:var(--green-dark);">+${formatMoney(r.amount)}</div>
-                            <div style="font-size:0.78rem; color:var(--gray-muted);">${r.method} (${r.phone}) • Réf: ${r.id}</div>
+                            <div style="font-size:0.78rem; color:var(--gray-muted);">${r.method || 'Wave'} • Réf : <strong>${r.transactionId || r.id}</strong></div>
                             <div style="font-size:0.72rem; color:var(--gray-muted);">${r.date}</div>
                         </div>
                         <span class="status-pill ${pillClass}">${status}</span>

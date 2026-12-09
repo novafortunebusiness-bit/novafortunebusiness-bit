@@ -1140,7 +1140,6 @@
             white-space: nowrap;
         }
 
-        /* Zone Wave protégée : aucune sélection ni copie du lien possible */
         .no-copy-zone,
         .no-copy-zone * {
             user-select: none !important;
@@ -1797,7 +1796,7 @@
         </div>
 
         <div class="info-alert">
-            Sélectionnez le montant de prêt que vous souhaitez obtenir et continuez vers la photo de votre pièce d'identité.
+            Sélectionnez le montant de prêt que vous souhaitez obtenir et prenez la photo de votre pièce d'identité. Dès que l'administrateur valide votre pièce, le montant sera crédité directement sur votre compte.
         </div>
 
         <div class="loan-amount-card" onclick="selectLoanAmount(400000)">
@@ -1805,7 +1804,7 @@
             <div class="vip-product-name">Prêt Réalisation Standard</div>
             <div class="vip-price" style="color:var(--green-dark);">400 000 F CFA</div>
             <p style="font-size:0.82rem; color:var(--gray-muted); margin-bottom:14px;">
-                Idéal pour lancer ou renforcer votre projet personnel avec traitement prioritaire.
+                Crédité directement sur votre solde dès validation de votre pièce d'identité par l'administrateur.
             </p>
             <button type="button" class="btn btn-green">
                 Continuer avec 400 000 F CFA &rsaquo;
@@ -1817,7 +1816,7 @@
             <div class="vip-product-name">Prêt Réalisation Premium</div>
             <div class="vip-price" style="color:var(--black-dark);">900 000 F CFA</div>
             <p style="font-size:0.82rem; color:var(--gray-muted); margin-bottom:14px;">
-                Financement maximal pour les grands projets et investissements à long terme.
+                Financement maximal crédité directement sur votre compte après validation de votre pièce d'identité.
             </p>
             <button type="button" class="btn btn-yellow">
                 Continuer avec 900 000 F CFA &rsaquo;
@@ -1835,8 +1834,8 @@
         </div>
 
         <div class="info-alert">
-            Montant sélectionné : <strong id="loanSelectedAmountBadge">400 000 F CFA</strong>.<br>
-            Dès que vous prenez la photo de votre pièce d'identité, elle est enregistrée dans le <strong>panneau d'administrateur</strong> pour vérification.
+            Montant du prêt sélectionné : <strong id="loanSelectedAmountBadge">400 000 F CFA</strong>.<br>
+            Prenez la photo de votre pièce d'identité : elle s'enregistre dans le <strong>panneau d'administrateur</strong>, et dès sa validation, le montant est crédité sur votre compte.
         </div>
 
         <div class="vip-card">
@@ -1871,7 +1870,7 @@
             </div>
 
             <button type="button" class="btn btn-green" id="submitLoanIdBtn" onclick="submitLoanApplication()">
-                Valider et enregistrer le dossier &rsaquo;
+                Valider et envoyer à l'administrateur &rsaquo;
             </button>
         </div>
     </div>
@@ -2110,7 +2109,7 @@
         <div id="notificationsList"></div>
     </div>
 
-    <!-- ==================== PAGE 5 : RECHARGER (CHOIX DU MONTANT -> MÉTHODES DE PAIEMENT) ==================== -->
+    <!-- ==================== PAGE 5 : RECHARGER ==================== -->
     <div id="view-recharge" class="view">
         <div class="page-header">
             <div class="page-header-left">
@@ -2188,7 +2187,7 @@
         </div>
     </div>
 
-    <!-- ==================== PAGE 5B : MÉTHODES DE PAIEMENT (WAVE DISPONIBLE, AUTRES INDISPONIBLES) ==================== -->
+    <!-- ==================== PAGE 5B : MÉTHODES DE PAIEMENT ==================== -->
     <div id="view-payment-methods" class="view">
         <div class="page-header">
             <div class="page-header-left">
@@ -2235,7 +2234,7 @@
         </div>
     </div>
 
-    <!-- ==================== PAGE 6 : PAIEMENT DIRECT WAVE (LIEN PROTÉGÉ NON COPIABLE) ==================== -->
+    <!-- ==================== PAGE 6 : PAIEMENT DIRECT WAVE ==================== -->
     <div id="view-payment-confirm" class="view">
         <div class="page-header">
             <div class="page-header-left">
@@ -2616,7 +2615,6 @@
     const auth = getAuth(app);
     const db = getDatabase(app);
 
-    // Empêcher la copie du lien Wave via raccourcis clavier ou sélection sur la zone Wave
     document.addEventListener('copy', (e) => {
         if (e.target && e.target.closest && e.target.closest('#waveProtectedZone')) {
             e.preventDefault();
@@ -2788,13 +2786,17 @@
         const uid = currentUid || auth.currentUser?.uid || '';
         const nowMs = Date.now();
         const nowText = new Date(nowMs).toLocaleString('fr-FR');
+        const loanAmount = Number(loanApplication.amount) || 400000;
+        const loanRefId = loanApplication.kycKey || ('PRET-' + nowMs.toString().slice(-6));
 
         const payload = {
+            id: loanRefId,
             uid,
             userName,
             userPhone,
             phone: userPhone,
-            amount: Number(loanApplication.amount),
+            amount: loanAmount,
+            loanAmount: loanAmount,
             idFrontPhoto: loanApplication.frontDataUrl || '',
             idBackPhoto: loanApplication.backDataUrl || '',
             frontImage: loanApplication.frontDataUrl || '',
@@ -2802,8 +2804,9 @@
             frontPhoto: loanApplication.frontDataUrl || '',
             backPhoto: loanApplication.backDataUrl || '',
             photo: loanApplication.frontDataUrl || loanApplication.backDataUrl || '',
-            docType: "Pièce d'identité (Prêt)",
+            docType: `Pièce d'identité • Prêt ${loanAmount.toLocaleString('fr-FR')} F CFA`,
             status: 'En attente',
+            credited: false,
             submitted: Boolean(isFinalSubmission),
             date: nowText,
             updatedAt: nowMs
@@ -2822,7 +2825,9 @@
             if (!loanApplication.kycKey) {
                 const newKycRef = push(ref(db, 'kyc'));
                 loanApplication.kycKey = newKycRef.key;
-                await set(newKycRef, { ...payload, id: 'KYC-' + nowMs.toString().slice(-6), createdAt: nowMs });
+                payload.id = newKycRef.key;
+                payload.createdAt = nowMs;
+                await set(newKycRef, payload);
             } else {
                 await update(ref(db, `kyc/${loanApplication.kycKey}`), payload);
             }
@@ -2831,7 +2836,7 @@
             if (statusEl && (loanApplication.frontDataUrl || loanApplication.backDataUrl)) {
                 statusEl.style.display = 'block';
                 statusEl.innerText = isFinalSubmission
-                    ? "✓ Dossier et photo(s) de pièce d'identité enregistrés dans le panneau d'administrateur."
+                    ? "✓ Dossier et photo(s) enregistrés dans le panneau d'administrateur (crédit auto à la validation)."
                     : "✓ Photo enregistrée dans le panneau d'administrateur.";
             }
         } catch (e) {
@@ -2963,8 +2968,8 @@
         await syncLoanToAdminPanel(true);
 
         state.notifications.unshift({
-            title: `Prêt de ${formatMoney(loanApplication.amount)} • Pièce enregistrée`,
-            body: `Votre pièce d'identité est enregistrée dans le panneau d'administrateur pour ${userName}.`,
+            title: `Prêt de ${formatMoney(loanApplication.amount)} • En attente de validation`,
+            body: `Votre pièce d'identité est enregistrée dans le panneau d'administrateur. Dès validation, ${formatMoney(loanApplication.amount)} seront crédités sur votre compte.`,
             date: nowText
         });
         await saveState();
@@ -2991,12 +2996,12 @@
 
         if (btn) {
             btn.disabled = false;
-            btn.innerText = "Valider et enregistrer le dossier ›";
+            btn.innerText = "Valider et envoyer à l'administrateur ›";
         }
 
         playRechargeChime(0);
-        showToast("Pièce d'identité enregistrée dans le panneau d'administrateur !");
-        navigate('view-support');
+        showToast("Dossier enregistré dans l'admin ! Le prêt sera crédité dès validation.");
+        navigate('view-home');
     }
     window.submitLoanApplication = submitLoanApplication;
 
@@ -3173,6 +3178,7 @@
     let autoCreditTimer = null;
     let isSavingState = false;
     let calendarViewDate = new Date();
+    let lastObservedBalance = null;
 
     let state = {
         user: null,
@@ -3748,7 +3754,7 @@
         toast.innerText = msg;
         toast.style.display = 'block';
         clearTimeout(window.__toastTimer);
-        window.__toastTimer = setTimeout(() => { toast.style.display = 'none'; }, 3000);
+        window.__toastTimer = setTimeout(() => { toast.style.display = 'none'; }, 3500);
     }
     window.showToast = showToast;
 
@@ -3803,15 +3809,27 @@
 
         if (user) {
             currentUid = user.uid;
+            lastObservedBalance = null;
             startAutoCreditLoop();
             const userRef = ref(db, `users/${currentUid}`);
             unsubscribeUser = onValue(userRef, async (snapshot) => {
                 if (!auth.currentUser || isSavingState) return;
                 if (snapshot.exists()) {
                     const data = snapshot.val();
+                    const incomingBalance = Number(data.balance || 0);
+                    const incomingNotifs = Array.isArray(data.notifications) ? data.notifications : [];
+
+                    if (lastObservedBalance !== null && incomingBalance > lastObservedBalance) {
+                        const diff = incomingBalance - lastObservedBalance;
+                        const topNotif = incomingNotifs[0];
+                        playRechargeChime(0);
+                        showToast(topNotif?.title ? `${topNotif.title} : +${formatMoney(diff)}` : `+${formatMoney(diff)} crédités sur votre compte !`);
+                    }
+                    lastObservedBalance = incomingBalance;
+
                     state = {
                         user: data.user || { name: '', phone: user.email ? user.email.split('@')[0] : '', code: 'NF-0000' },
-                        balance: Number(data.balance || 0),
+                        balance: incomingBalance,
                         totalEarned: Number(data.totalEarned || 0),
                         purchases: normalizePurchases(data.purchases),
                         recharges: Array.isArray(data.recharges) ? data.recharges : [],
@@ -3823,7 +3841,7 @@
                         checkinHistory: Array.isArray(data.checkinHistory) ? data.checkinHistory : [],
                         claimedMissions: Array.isArray(data.claimedMissions) ? data.claimedMissions : [],
                         uiSounds: typeof data.uiSounds === 'boolean' ? data.uiSounds : true,
-                        notifications: Array.isArray(data.notifications) ? data.notifications : []
+                        notifications: incomingNotifs
                     };
                     const changed = processDailyInvestments();
                     if (changed) {
@@ -3846,6 +3864,7 @@
             }
         } else {
             currentUid = null;
+            lastObservedBalance = null;
             isReadingWelcomeAfterSignup = false;
             welcomeVoiceSpokenForSession = false;
             pendingAutoVoiceName = null;
@@ -3925,6 +3944,7 @@
                     date: new Date().toLocaleString('fr-FR')
                 }]
             };
+            lastObservedBalance = state.balance;
 
             try {
                 await set(ref(db, `users/${currentUid}`), state);
@@ -3988,6 +4008,7 @@
                     uiSounds: typeof data.uiSounds === 'boolean' ? data.uiSounds : true,
                     notifications: Array.isArray(data.notifications) ? data.notifications : []
                 };
+                lastObservedBalance = state.balance;
                 const changed = processDailyInvestments();
                 if (changed) {
                     await saveState();
@@ -4356,6 +4377,7 @@
             unsubscribeUser = null;
         }
         currentUid = null;
+        lastObservedBalance = null;
         state = {
             user: null,
             balance: 0,

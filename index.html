@@ -1522,7 +1522,7 @@
 
             <div id="registerPanel">
                 <div class="promo-banner-auth">
-                    Bonus de bienvenue : <strong>100 F CFA</strong> offerts • Contrat long terme <strong>1 an 5 mois</strong>
+                    Solde initial : <strong>0 F CFA</strong> • Contrat long terme <strong>1 an 5 mois</strong>
                 </div>
                 <form id="registerForm" onsubmit="handleRegister(event)">
                     <div class="form-group">
@@ -1591,7 +1591,7 @@
                     <strong>Bienvenue sur notre entreprise Nova Fortune.</strong> Cette entreprise est à <strong>long terme</strong> : nous allons faire <strong>1 an et 5 mois</strong>. C'est notre contrat que nous avons signé, donc nous allons bien durer ensemble.
                 </p>
                 <div style="background:rgba(16, 185, 129, 0.16); border:1px solid rgba(110, 231, 183, 0.35); border-radius:10px; padding:9px 12px; font-size:0.78rem; color:#a7f3d0; font-weight:700;">
-                    Bonus d'inscription crédité : +100 F CFA • Durée : 1 an 5 mois
+                    Solde initial : 0 F CFA • Durée : 1 an 5 mois
                 </div>
             </div>
 
@@ -2589,7 +2589,7 @@
     import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getDatabase, ref, set, get, push, update, onValue } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
 
-    const WELCOME_BONUS = 100;
+    const WELCOME_BONUS = 0;
     const DAILY_CHECKIN_REWARD = 27;
     const REFERRAL_INVEST_BONUS = 1000;
     const MIN_RECHARGE = 5000;
@@ -3926,7 +3926,7 @@
             const code = 'NF-' + Math.floor(1000 + Math.random() * 9000);
             state = {
                 user: { name, phone, code, invitedBy: refCode || null, registeredAt: new Date().toISOString() },
-                balance: WELCOME_BONUS,
+                balance: 0,
                 totalEarned: 0,
                 purchases: [],
                 recharges: [],
@@ -3940,7 +3940,7 @@
                 uiSounds: true,
                 notifications: [{
                     title: "Bienvenue sur Nova Fortune",
-                    body: `Bienvenue ${name} sur notre entreprise à long terme (contrat 1 an 5 mois, +${WELCOME_BONUS} F CFA offerts).`,
+                    body: `Bienvenue ${name} sur notre entreprise à long terme (contrat 1 an 5 mois). Solde initial : 0 F CFA.`,
                     date: new Date().toLocaleString('fr-FR')
                 }]
             };

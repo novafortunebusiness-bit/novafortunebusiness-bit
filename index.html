@@ -1100,6 +1100,31 @@
             box-shadow: var(--shadow);
         }
 
+        .country-pills-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .country-pill-btn {
+            background: var(--bg-card);
+            color: var(--black-dark);
+            border: 1.5px solid var(--gray-border);
+            border-radius: 12px;
+            padding: 10px 12px;
+            font-size: 0.84rem;
+            font-weight: 800;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .country-pill-btn.active {
+            background: var(--black-dark);
+            color: var(--yellow-accent);
+            border-color: var(--black-dark);
+        }
+
         .payment-method-card {
             background: var(--bg-card);
             border-radius: 16px;
@@ -2187,72 +2212,64 @@
         </div>
     </div>
 
-    <!-- ==================== PAGE 5B : MÉTHODES DE PAIEMENT ==================== -->
+    <!-- ==================== PAGE 5B : PAYS & MÉTHODES DE PAIEMENT ==================== -->
     <div id="view-payment-methods" class="view">
         <div class="page-header">
             <div class="page-header-left">
                 <button class="back-btn" onclick="navigate('view-recharge')"><svg class="ico"><use href="#ic-back"/></svg></button>
-                <h2 class="page-title">Méthodes de paiement</h2>
+                <h2 class="page-title">Pays & Paiement</h2>
             </div>
         </div>
 
         <div class="info-alert">
             Montant sélectionné : <strong id="methodsSelectedAmount">5 000 F CFA</strong>.<br>
-            Sélectionnez <strong>Wave</strong> pour accéder directement au paiement Wave et enregistrer automatiquement votre recharge.
+            Choisissez votre pays puis votre moyen de paiement pour afficher le numéro à copier et enregistrer automatiquement votre recharge.
         </div>
 
-        <div class="payment-method-card available" onclick="selectWavePaymentMethod()">
-            <div>
-                <div style="font-size:1rem; font-weight:800; color:var(--green-dark);">Wave</div>
-                <div style="font-size:0.76rem; color:var(--gray-dark); margin-top:2px;">Paiement direct Wave • Cliquer pour payer</div>
-            </div>
-            <span class="status-pill status-success">Disponible &rsaquo;</span>
+        <label class="form-label">1. Sélectionnez votre pays</label>
+        <div class="country-pills-grid" id="rechargeCountryGrid">
+            <button type="button" class="country-pill-btn active" data-country="CI" onclick="selectRechargeCountry('CI')">Côte d'Ivoire</button>
+            <button type="button" class="country-pill-btn" data-country="ML" onclick="selectRechargeCountry('ML')">Mali</button>
+            <button type="button" class="country-pill-btn" data-country="SN" onclick="selectRechargeCountry('SN')">Sénégal</button>
+            <button type="button" class="country-pill-btn" data-country="BJ" onclick="selectRechargeCountry('BJ')">Bénin</button>
         </div>
 
-        <div class="payment-method-card unavailable" aria-disabled="true">
-            <div>
-                <div style="font-size:0.96rem; font-weight:800; color:var(--gray-muted);">Orange Money</div>
-                <div style="font-size:0.74rem; color:var(--gray-muted); margin-top:2px;">Option indisponible</div>
-            </div>
-            <span class="unavailable-tag">Indisponible</span>
-        </div>
-
-        <div class="payment-method-card unavailable" aria-disabled="true">
-            <div>
-                <div style="font-size:0.96rem; font-weight:800; color:var(--gray-muted);">MTN Money</div>
-                <div style="font-size:0.74rem; color:var(--gray-muted); margin-top:2px;">Option indisponible</div>
-            </div>
-            <span class="unavailable-tag">Indisponible</span>
-        </div>
-
-        <div class="payment-method-card unavailable" aria-disabled="true">
-            <div>
-                <div style="font-size:0.96rem; font-weight:800; color:var(--gray-muted);">Moov Money</div>
-                <div style="font-size:0.74rem; color:var(--gray-muted); margin-top:2px;">Option indisponible</div>
-            </div>
-            <span class="unavailable-tag">Indisponible</span>
-        </div>
+        <label class="form-label">2. Moyens de paiement disponibles</label>
+        <div id="countryPaymentMethodsContainer"></div>
     </div>
 
-    <!-- ==================== PAGE 6 : PAIEMENT DIRECT WAVE ==================== -->
+    <!-- ==================== PAGE 6 : INSTRUCTIONS DE PAIEMENT ==================== -->
     <div id="view-payment-confirm" class="view">
         <div class="page-header">
             <div class="page-header-left">
                 <button class="back-btn" onclick="navigate('view-payment-methods')"><svg class="ico"><use href="#ic-back"/></svg></button>
-                <h2 class="page-title">Paiement Wave</h2>
+                <h2 class="page-title" id="payConfirmTitle">Paiement</h2>
             </div>
         </div>
 
-        <div class="vip-card no-copy-zone" id="waveProtectedZone" oncontextmenu="return false;" oncopy="return false;" oncut="return false;" ondragstart="return false;">
+        <div class="vip-card" id="paymentConfirmCard">
             <div style="text-align:center; padding-bottom:14px; border-bottom:1px solid var(--gray-border);">
-                <span style="font-size:0.8rem; color:var(--green-dark); font-weight:800;">Moyen de paiement : WAVE</span>
+                <span style="font-size:0.8rem; color:var(--green-dark); font-weight:800;" id="payMethodBadge">Moyen de paiement : WAVE</span>
                 <div style="font-size:1.75rem; font-weight:800; color:var(--black-dark); margin-top:4px;" id="payAmountDisplay">0 F CFA</div>
                 <div style="font-size:0.76rem; color:var(--green-dark); font-weight:700; margin-top:6px;">
                     ✓ Enregistré automatiquement dans l'historique de recharge
                 </div>
             </div>
 
-            <div style="margin-top:16px; text-align:center;">
+            <div id="paymentNumberCopyBlock" style="margin-top:16px; display:none;">
+                <label class="form-label" id="paymentNumberLabel">Numéro à copier pour effectuer le paiement :</label>
+                <div class="copy-box">
+                    <span id="paymentTargetNumberText" style="font-size:1.05rem; font-weight:800; color:var(--black-dark);">0787591184</span>
+                    <button type="button" class="btn btn-green" style="width:auto; padding:8px 14px; font-size:0.78rem; flex-shrink:0;" onclick="copyText(document.getElementById('paymentTargetNumberText').innerText)">
+                        Copier
+                    </button>
+                </div>
+                <p style="font-size:0.8rem; color:var(--gray-muted); margin-top:8px;" id="paymentInstructionHint">
+                    Copiez le numéro ci-dessus et effectuez le transfert du montant exact.
+                </p>
+            </div>
+
+            <div id="paymentWaveLinkBlock" class="no-copy-zone" oncontextmenu="return false;" oncopy="return false;" oncut="return false;" ondragstart="return false;" style="margin-top:16px; text-align:center; display:none;">
                 <p style="font-size:0.82rem; color:var(--gray-muted); margin-bottom:14px;">
                     Cliquez ci-dessous pour ouvrir directement votre compte Wave et effectuer le paiement.
                 </p>
@@ -2260,11 +2277,11 @@
                 <button type="button" class="btn btn-green" onclick="goDirectlyToWaveAccount()">
                     Payer directement sur mon compte Wave &rsaquo;
                 </button>
-
-                <button type="button" class="btn btn-outline" style="margin-top:10px;" onclick="navigate('view-recharge-history')">
-                    Voir l'historique de recharge
-                </button>
             </div>
+
+            <button type="button" class="btn btn-outline" style="margin-top:12px;" onclick="navigate('view-recharge-history')">
+                Voir l'historique de recharge
+            </button>
         </div>
     </div>
 
@@ -2277,7 +2294,7 @@
             </div>
         </div>
         <div class="info-alert">
-            Vos recharges Wave sont enregistrées automatiquement dès la sélection de <strong>Wave</strong> et apparaissent ici en <strong>En attente</strong>.
+            Vos recharges sont enregistrées automatiquement dès la sélection du moyen de paiement et apparaissent ici en <strong>En attente</strong>.
         </div>
         <div id="rechargeHistoryList"></div>
     </div>
@@ -2517,7 +2534,7 @@
                     <label class="form-label">Sujet de votre demande</label>
                     <select id="supportTopic" class="form-control">
                         <option value="Demande de prêt">Demande de prêt (400 000 F / 900 000 F)</option>
-                        <option value="Recharge Wave">Recharge Wave</option>
+                        <option value="Recharge">Recharge (Wave / MTN Money)</option>
                         <option value="Retrait en attente">Retrait en attente (min. 1 000 F, frais 4%)</option>
                         <option value="Plan VIP">Information sur les plans VIP</option>
                         <option value="Équipe">Récompense d'équipe / parrainage</option>
@@ -2598,7 +2615,48 @@
     const DAY_MS = 24 * 60 * 60 * 1000;
     const WHATSAPP_QR_URL = "https://wa.me/2250508866331?s=t";
     const WAVE_PAYMENT_URL = "https://pay.wave.com/m/M_ci__Rgfsviuph6w/c/ci/";
+    const WAVE_MALI_SENEGAL_PHONE = "0787591184";
+    const MTN_BENIN_PHONE = "0504037734";
     const SITE_BASE_URL = "https://novafortunebusiness-bit.github.io/novafortunebusiness-bit/";
+
+    const COUNTRY_CONFIG = {
+        CI: {
+            label: "Côte d'Ivoire",
+            methods: [
+                { id: "Wave", name: "Wave", subtitle: "Paiement direct Wave • Cliquer pour payer", available: true },
+                { id: "Orange Money", name: "Orange Money", subtitle: "Option indisponible", available: false },
+                { id: "MTN Money", name: "MTN Money", subtitle: "Option indisponible", available: false },
+                { id: "Moov Money", name: "Moov Money", subtitle: "Option indisponible", available: false }
+            ]
+        },
+        ML: {
+            label: "Mali",
+            methods: [
+                { id: "Wave", name: "Wave", subtitle: `Numéro Wave Mali : ${WAVE_MALI_SENEGAL_PHONE}`, available: true, phone: WAVE_MALI_SENEGAL_PHONE },
+                { id: "Orange Money", name: "Orange Money", subtitle: "Option indisponible", available: false },
+                { id: "MTN Money", name: "MTN Money", subtitle: "Option indisponible", available: false },
+                { id: "Moov Money", name: "Moov Money", subtitle: "Option indisponible", available: false }
+            ]
+        },
+        SN: {
+            label: "Sénégal",
+            methods: [
+                { id: "Wave", name: "Wave", subtitle: `Numéro Wave Sénégal : ${WAVE_MALI_SENEGAL_PHONE}`, available: true, phone: WAVE_MALI_SENEGAL_PHONE },
+                { id: "Orange Money", name: "Orange Money", subtitle: "Option indisponible", available: false },
+                { id: "MTN Money", name: "MTN Money", subtitle: "Option indisponible", available: false },
+                { id: "Moov Money", name: "Moov Money", subtitle: "Option indisponible", available: false }
+            ]
+        },
+        BJ: {
+            label: "Bénin",
+            methods: [
+                { id: "MTN Money", name: "MTN Money", subtitle: `Numéro MTN Money Bénin : ${MTN_BENIN_PHONE}`, available: true, phone: MTN_BENIN_PHONE },
+                { id: "Wave", name: "Wave", subtitle: "Option indisponible au Bénin", available: false },
+                { id: "Orange Money", name: "Orange Money", subtitle: "Option indisponible", available: false },
+                { id: "Moov Money", name: "Moov Money", subtitle: "Option indisponible", available: false }
+            ]
+        }
+    };
 
     const firebaseConfig = {
         apiKey: "AIzaSyC7BobRSMpmbyqPlaZnkbwjWXLl9lGC6Ys",
@@ -2616,14 +2674,14 @@
     const db = getDatabase(app);
 
     document.addEventListener('copy', (e) => {
-        if (e.target && e.target.closest && e.target.closest('#waveProtectedZone')) {
+        if (e.target && e.target.closest && e.target.closest('#paymentWaveLinkBlock')) {
             e.preventDefault();
             showToast("La copie du lien Wave est désactivée.");
         }
     });
 
     document.addEventListener('keydown', (e) => {
-        const inWaveZone = document.activeElement && document.activeElement.closest && document.activeElement.closest('#waveProtectedZone');
+        const inWaveZone = document.activeElement && document.activeElement.closest && document.activeElement.closest('#paymentWaveLinkBlock');
         const confirmViewActive = document.getElementById('view-payment-confirm')?.classList.contains('active');
         if ((inWaveZone || confirmViewActive) && (e.ctrlKey || e.metaKey) && ['c', 'u', 's', 'a'].includes(String(e.key).toLowerCase())) {
             if (inWaveZone && String(e.key).toLowerCase() === 'c') {
@@ -2697,7 +2755,7 @@
 
     document.addEventListener('pointerdown', (e) => {
         getAudioContext();
-        const interactive = e.target.closest('button, .btn, .action-tile, .menu-item, .back-btn, .loan-amount-card, .checkin-banner-home, .loan-banner-home, .method-option, .preset-pill-btn, .sim-pill-btn, .id-capture-box, .nav-btn, .mini-header-btn, .payment-method-card.available');
+        const interactive = e.target.closest('button, .btn, .action-tile, .menu-item, .back-btn, .loan-amount-card, .checkin-banner-home, .loan-banner-home, .method-option, .preset-pill-btn, .sim-pill-btn, .id-capture-box, .nav-btn, .mini-header-btn, .payment-method-card.available, .country-pill-btn');
         if (interactive) {
             playRechargeChime(30);
         }
@@ -3197,7 +3255,8 @@
         notifications: []
     };
 
-    let pendingRecharge = { amount: MIN_RECHARGE, method: 'Wave', txCode: '' };
+    let selectedRechargeCountry = 'CI';
+    let pendingRecharge = { amount: MIN_RECHARGE, country: 'CI', method: 'Wave', phone: '', txCode: '' };
     let selectedLinkMethod = 'Wave';
 
     async function toggleInterfaceSounds(enabled) {
@@ -3484,6 +3543,44 @@
     }
     window.setRechargeAmount = setRechargeAmount;
 
+    function renderCountryPaymentMethods() {
+        const cfg = COUNTRY_CONFIG[selectedRechargeCountry] || COUNTRY_CONFIG.CI;
+        const container = document.getElementById('countryPaymentMethodsContainer');
+        if (!container) return;
+
+        container.innerHTML = cfg.methods.map(m => {
+            if (!m.available) {
+                return `
+                    <div class="payment-method-card unavailable" aria-disabled="true">
+                        <div>
+                            <div style="font-size:0.96rem; font-weight:800; color:var(--gray-muted);">${m.name}</div>
+                            <div style="font-size:0.74rem; color:var(--gray-muted); margin-top:2px;">${m.subtitle}</div>
+                        </div>
+                        <span class="unavailable-tag">Indisponible</span>
+                    </div>
+                `;
+            }
+            return `
+                <div class="payment-method-card available" onclick="selectCountryPaymentMethod('${selectedRechargeCountry}', '${m.id}')">
+                    <div>
+                        <div style="font-size:1rem; font-weight:800; color:var(--green-dark);">${m.name} (${cfg.label})</div>
+                        <div style="font-size:0.76rem; color:var(--gray-dark); margin-top:2px;">${m.subtitle}</div>
+                    </div>
+                    <span class="status-pill status-success">Disponible &rsaquo;</span>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function selectRechargeCountry(countryCode) {
+        selectedRechargeCountry = countryCode;
+        document.querySelectorAll('#rechargeCountryGrid .country-pill-btn').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.country === countryCode);
+        });
+        renderCountryPaymentMethods();
+    }
+    window.selectRechargeCountry = selectRechargeCountry;
+
     function openPaymentMethodsPage() {
         const amount = Number(document.getElementById('rechargeAmount').value);
         if (!amount || amount < MIN_RECHARGE) {
@@ -3492,22 +3589,31 @@
         }
         pendingRecharge.amount = amount;
         document.getElementById('methodsSelectedAmount').innerText = formatMoney(amount);
+        renderCountryPaymentMethods();
         playRechargeChime(0);
         navigate('view-payment-methods');
     }
     window.openPaymentMethodsPage = openPaymentMethodsPage;
 
-    async function selectWavePaymentMethod() {
+    async function selectCountryPaymentMethod(countryCode, methodName) {
         playRechargeChime(0);
+        const cfg = COUNTRY_CONFIG[countryCode] || COUNTRY_CONFIG.CI;
+        const methodCfg = cfg.methods.find(m => m.id === methodName && m.available);
+        if (!methodCfg) return;
+
         const amount = Number(pendingRecharge.amount || document.getElementById('rechargeAmount').value || MIN_RECHARGE);
         const uid = currentUid || auth.currentUser?.uid || '';
         const nowMs = Date.now();
         const nowText = new Date(nowMs).toLocaleString('fr-FR');
-        const txCode = "WAVE-" + Math.floor(100000 + Math.random() * 900000);
+        const prefix = methodCfg.id === 'MTN Money' ? 'MTN' : 'WAVE';
+        const txCode = `${prefix}-${countryCode}-${Math.floor(100000 + Math.random() * 900000)}`;
 
         pendingRecharge = {
             amount,
-            method: 'Wave',
+            country: countryCode,
+            countryLabel: cfg.label,
+            method: methodCfg.name,
+            phone: methodCfg.phone || '',
             txCode
         };
 
@@ -3515,10 +3621,12 @@
             uid,
             userName: state.user?.name || 'Client',
             userPhone: state.user?.phone || '',
+            country: cfg.label,
             id: txCode,
             transactionId: txCode,
             amount: Number(amount),
-            method: 'Wave',
+            method: `${methodCfg.name} (${cfg.label})`,
+            targetPhone: methodCfg.phone || '',
             date: nowText,
             createdAt: nowMs,
             status: 'En attente'
@@ -3526,25 +3634,41 @@
 
         state.recharges.unshift(record);
         state.notifications.unshift({
-            title: "Recharge Wave enregistrée (En attente)",
-            body: `Recharge de ${formatMoney(amount)} via Wave enregistrée • Réf : ${txCode}.`,
+            title: `Recharge ${methodCfg.name} (${cfg.label}) enregistrée`,
+            body: `Recharge de ${formatMoney(amount)} via ${methodCfg.name} (${cfg.label}) enregistrée • Réf : ${txCode}.`,
             date: nowText
         });
 
         try {
             await push(ref(db, 'recharges'), record);
         } catch (e) {
-            console.warn("Avertissement push recharge Wave :", e);
+            console.warn("Avertissement push recharge :", e);
         }
 
         await saveState();
 
+        document.getElementById('payConfirmTitle').innerText = `Paiement ${methodCfg.name}`;
+        document.getElementById('payMethodBadge').innerText = `Pays : ${cfg.label} • Moyen : ${methodCfg.name.toUpperCase()}`;
         document.getElementById('payAmountDisplay').innerText = formatMoney(amount);
+
+        const numBlock = document.getElementById('paymentNumberCopyBlock');
+        const linkBlock = document.getElementById('paymentWaveLinkBlock');
+
+        if (methodCfg.phone) {
+            if (numBlock) numBlock.style.display = 'block';
+            if (linkBlock) linkBlock.style.display = 'none';
+            document.getElementById('paymentNumberLabel').innerText = `Numéro ${methodCfg.name} (${cfg.label}) à copier pour effectuer le paiement :`;
+            document.getElementById('paymentTargetNumberText').innerText = methodCfg.phone;
+            document.getElementById('paymentInstructionHint').innerText = `Copiez le numéro ${methodCfg.phone} et envoyez ${formatMoney(amount)} via ${methodCfg.name} (${cfg.label}).`;
+        } else {
+            if (numBlock) numBlock.style.display = 'none';
+            if (linkBlock) linkBlock.style.display = 'block';
+        }
 
         showToast("Recharge enregistrée automatiquement dans l'historique !");
         navigate('view-payment-confirm');
     }
-    window.selectWavePaymentMethod = selectWavePaymentMethod;
+    window.selectCountryPaymentMethod = selectCountryPaymentMethod;
 
     function cleanPhone(phone) {
         return String(phone || '').replace(/\D+/g, '').trim();
@@ -3884,6 +4008,7 @@
         renderVipPlans();
         selectSimulatorPlan(0);
         syncRechargeAmountUI(MIN_RECHARGE);
+        renderCountryPaymentMethods();
         renderLiveWithdrawals();
         updateUI();
     };
@@ -4063,6 +4188,10 @@
 
         if (viewId === 'view-recharge') {
             syncRechargeAmountUI(document.getElementById('rechargeAmount').value || MIN_RECHARGE);
+        }
+
+        if (viewId === 'view-payment-methods') {
+            renderCountryPaymentMethods();
         }
 
         if (viewId === 'view-withdraw' && state.linkedAccount) {
@@ -4331,9 +4460,9 @@
 
         if (copied) {
             playRechargeChime(0);
-            showToast("Lien copié ! Vous pouvez le coller et le partager.");
+            showToast(`Copié : ${valueToCopy}`);
         } else {
-            window.prompt("Copiez ce lien pour le partager :", valueToCopy);
+            window.prompt("Copiez cette valeur :", valueToCopy);
         }
     }
     window.copyText = copyText;
